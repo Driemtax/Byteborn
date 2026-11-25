@@ -2,6 +2,7 @@ package game
 
 import (
 	"log"
+	"math"
 	"os"
 
 	"github.com/Driemtax/Byteborn/internal/config"
@@ -22,6 +23,7 @@ const (
 	SCALE         = config.WINDOW_SCALE
 	SCALED_WIDTH  = WIDHT * SCALE
 	SCALED_HEIGHT = HEIGHT * SCALE
+	FIELD_ANGLE   = 33 * math.Pi / 180
 
 	TPS = config.TPS
 
@@ -34,6 +36,11 @@ type SCENE_STATE int
 const (
 	MENU SCENE_STATE = iota
 	INGAME
+)
+
+var (
+	cosA = math.Cos(FIELD_ANGLE)
+	sinA = math.Sin(FIELD_ANGLE)
 )
 
 func init() {
@@ -72,6 +79,14 @@ func NewGame() *Game {
 	return g
 }
 
+func screenToWorld(v types.Vector2D) types.Vector2D {
+	sy := v.Y * 2
+	return types.NewVector2D(
+		v.X*cosA+sy*sinA,
+		-v.X*sinA+sy*cosA,
+	)
+}
+
 func (g *Game) HandleInput() (types.Vec2, error) {
 	// reset walking status of player
 	g.player.IsMoving = false
@@ -99,6 +114,8 @@ func (g *Game) HandleInput() (types.Vec2, error) {
 	if g.input.LEFT {
 		direction = direction.Add(types.NewVector2D(-1, 0))
 	}
+
+	direction = screenToWorld(direction)
 
 	// Set the player IsMoving for walking animation
 	if direction.LengthSq() > 0 {

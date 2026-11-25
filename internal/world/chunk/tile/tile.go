@@ -23,13 +23,13 @@ const (
 )
 
 var TILE_DETAILS = [MAX_TILE_AMOUNT]TileDetail{
-	{name: "None", abbreviation: "##", color: color.RGBA{R: 68, G: 1, B: 84, A: 255}},
-	{name: "Grass", abbreviation: "GR", color: color.RGBA{R: 65, G: 68, B: 135, A: 255}},
-	{name: "Path", abbreviation: "PA", color: color.RGBA{R: 42, G: 120, B: 142, A: 255}},
-	{name: "Wall", abbreviation: "WA", color: color.RGBA{R: 34, G: 168, B: 132, A: 255}},
-	{name: "Test", abbreviation: "WA", color: color.RGBA{R: 122, G: 209, B: 81, A: 255}},
-	{name: "Test2", abbreviation: "WA", color: color.RGBA{R: 189, G: 223, B: 38, A: 255}},
-	{name: "Test3", abbreviation: "WA", color: color.RGBA{R: 253, G: 231, B: 37, A: 255}},
+	{name: "None", tileName: "tile_000", color: color.RGBA{R: 68, G: 1, B: 84, A: 255}},
+	{name: "Grass", tileName: "tile_020", color: color.RGBA{R: 65, G: 68, B: 135, A: 255}},
+	{name: "Path", tileName: "tile_026", color: color.RGBA{R: 42, G: 120, B: 142, A: 255}},
+	{name: "Wall", tileName: "tile_027", color: color.RGBA{R: 34, G: 168, B: 132, A: 255}},
+	{name: "Test", tileName: "tile_038", color: color.RGBA{R: 122, G: 209, B: 81, A: 255}},
+	{name: "Test2", tileName: "tile_040", color: color.RGBA{R: 189, G: 223, B: 38, A: 255}},
+	{name: "Test3", tileName: "tile_106", color: color.RGBA{R: 253, G: 231, B: 37, A: 255}},
 }
 
 func NewTile(noiseValue float32) Tile {
@@ -45,6 +45,13 @@ func NewTile(noiseValue float32) Tile {
 		return Test3
 	}
 	return WALL
+}
+
+func (t Tile) GetDetails() *TileDetail {
+	if t > MAX_TILE_AMOUNT {
+		return &TILE_DETAILS[0]
+	}
+	return &TILE_DETAILS[t]
 }
 
 func (t Tile) String() string {

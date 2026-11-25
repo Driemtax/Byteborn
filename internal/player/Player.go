@@ -145,6 +145,10 @@ func (p *Player) Draw(screen *ebiten.Image, cameraPos types.Vec2) {
 
 	// lastly just draw the image to the screen at the right position
 	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(p.Pos.X-cameraPos.X, p.Pos.Y-cameraPos.Y)
+	worldX := (p.Pos.X - cameraPos.X) / float64(config.TILE_SIZE)
+	worldY := (p.Pos.Y - cameraPos.Y) / float64(config.TILE_SIZE)
+	screenX := (worldX - worldY) * float64(config.TILE_WIDTH_HALF)
+	screenY := (worldX + worldY) * float64(config.TILE_HEIGHT_HALF)
+	op.GeoM.Translate(screenX, screenY)
 	screen.DrawImage(pixels, op)
 }

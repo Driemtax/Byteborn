@@ -1,7 +1,10 @@
 package chunk
 
 import (
+	"fmt"
+
 	"github.com/Driemtax/Byteborn/internal/config"
+	am "github.com/Driemtax/Byteborn/internal/world/asset_manager"
 	"github.com/Driemtax/Byteborn/internal/world/chunk/tile"
 	"github.com/Driemtax/Byteborn/internal/world/generation"
 	"github.com/Driemtax/Byteborn/pkg/types"
@@ -67,9 +70,21 @@ func (c *Chunk) Display() string {
 }
 
 func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
+	asset := am.NewAssetManager()
 	for y := range config.CHUNK_SIZE {
 		for x := range config.CHUNK_SIZE {
-			c.GetTile(x, y).Draw(screen, tl.X+float64(x*config.TILE_SIZE), tl.Y+float64(y*config.TILE_SIZE))
+			tileDetails := c.GetTile(x, y).GetDetails()
+			image, err := asset.Get(tileDetails.TileName())
+			if err != nil {
+				fmt.Println(err) // Let's build some actual error handling
+			}
+			op := &ebiten.DrawImageOptions{}
+			x := tl.X + float64(x*config.TILE_SIZE)
+			y := tl.Y + float64(y*config.TILE_SIZE)
+			screenX := (x - y) / float64(config.TILE_SIZE) * float64(config.TILE_WIDTH_HALF)
+			screenY := (x + y) / float64(config.TILE_SIZE) * float64(config.TILE_HEIGHT_HALF)
+			op.GeoM.Translate(screenX, screenY)
+			screen.DrawImage(image, op)
 		}
 	}
 }
