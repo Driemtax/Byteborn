@@ -5,7 +5,7 @@ import (
 
 	"github.com/Driemtax/Byteborn/internal/config"
 	"github.com/Driemtax/Byteborn/internal/debug"
-	"github.com/Driemtax/Byteborn/internal/entity"
+	"github.com/Driemtax/Byteborn/internal/npc"
 	"github.com/Driemtax/Byteborn/internal/player"
 	"github.com/Driemtax/Byteborn/internal/scene"
 	"github.com/Driemtax/Byteborn/internal/world"
@@ -31,7 +31,7 @@ func init() {
 
 type Game struct {
 	player     *player.Player
-	testMonser *entity.Monster
+	testMonser *npc.Penguin
 	input      *input.InputState
 	world      *world.World
 	overlay    *debug.Overlay
@@ -40,7 +40,7 @@ type Game struct {
 func NewGame() *Game {
 	return &Game{
 		player:     player.NewPlayer(),
-		testMonser: entity.NewMonster("penguin"),
+		testMonser: npc.NewPenguin("Da geht er der Peter"),
 		world:      world.NewWorld(),
 		overlay:    debug.NewOverlay(),
 	}
