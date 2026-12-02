@@ -2,7 +2,6 @@ package game
 
 import (
 	"log"
-	"math"
 	"os"
 
 	"github.com/Driemtax/Byteborn/internal/config"
@@ -12,6 +11,7 @@ import (
 	"github.com/Driemtax/Byteborn/internal/views"
 	"github.com/Driemtax/Byteborn/internal/world"
 	"github.com/Driemtax/Byteborn/pkg/input"
+	iso "github.com/Driemtax/Byteborn/pkg/isometric"
 	"github.com/Driemtax/Byteborn/pkg/types"
 	"github.com/Driemtax/Byteborn/pkg/util"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -23,7 +23,6 @@ const (
 	SCALE         = config.WINDOW_SCALE
 	SCALED_WIDTH  = WIDHT * SCALE
 	SCALED_HEIGHT = HEIGHT * SCALE
-	FIELD_ANGLE   = 33 * math.Pi / 180
 
 	TPS = config.TPS
 
@@ -36,11 +35,6 @@ type SCENE_STATE int
 const (
 	MENU SCENE_STATE = iota
 	INGAME
-)
-
-var (
-	cosA = math.Cos(FIELD_ANGLE)
-	sinA = math.Sin(FIELD_ANGLE)
 )
 
 func init() {
@@ -79,14 +73,6 @@ func NewGame() *Game {
 	return g
 }
 
-func screenToWorld(v types.Vector2D) types.Vector2D {
-	sy := v.Y * 2
-	return types.NewVector2D(
-		v.X*cosA+sy*sinA,
-		-v.X*sinA+sy*cosA,
-	)
-}
-
 func (g *Game) HandleInput() (types.Vec2, error) {
 	// reset walking status of player
 	g.player.IsMoving = false
@@ -100,22 +86,20 @@ func (g *Game) HandleInput() (types.Vec2, error) {
 
 	// Directions: TODO: explanation
 	if g.input.UP {
-		direction = direction.Add(types.NewVector2D(0, -1))
+		direction = direction.Add(iso.UP)
 	}
 
 	if g.input.DOWN {
-		direction = direction.Add(types.NewVector2D(0, 1))
+		direction = direction.Add(iso.DOWN)
 	}
 
 	if g.input.RIGHT {
-		direction = direction.Add(types.NewVector2D(1, 0))
+		direction = direction.Add(iso.RIGHT)
 	}
 
 	if g.input.LEFT {
-		direction = direction.Add(types.NewVector2D(-1, 0))
+		direction = direction.Add(iso.LEFT)
 	}
-
-	direction = screenToWorld(direction)
 
 	// Set the player IsMoving for walking animation
 	if direction.LengthSq() > 0 {

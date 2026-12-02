@@ -4,6 +4,7 @@ import (
 	"image"
 
 	"github.com/Driemtax/Byteborn/internal/config"
+	iso "github.com/Driemtax/Byteborn/pkg/isometric"
 	"github.com/Driemtax/Byteborn/pkg/types"
 	"github.com/Driemtax/Byteborn/pkg/util"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -94,13 +95,13 @@ func (p *Player) UpdateAC() {
 // Diagonal movement results in a look direction of left or right
 func (p *Player) UpdateLookDirection() {
 	switch {
-	case p.LastDirection.X == -1:
+	case p.LastDirection.Eq(iso.LEFT):
 		p.lookDirection = int(LEFT)
-	case p.LastDirection.X == 1:
+	case p.LastDirection.Eq(iso.RIGHT):
 		p.lookDirection = int(RIGHT)
-	case p.LastDirection.Y == -1:
+	case p.LastDirection.Eq(iso.UP):
 		p.lookDirection = int(UP)
-	case p.LastDirection.Y == 1:
+	case p.LastDirection.Eq(iso.DOWN):
 		p.lookDirection = int(DOWN)
 	}
 }
