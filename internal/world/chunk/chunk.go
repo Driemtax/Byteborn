@@ -71,6 +71,9 @@ func (c *Chunk) Display() string {
 
 func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
 	asset := am.NewAssetManager()
+	op := &ebiten.DrawImageOptions{}
+	originX := (tl.X - tl.Y) / config.TILE_SIZE * config.TILE_WIDTH_HALF
+	originY := (tl.X + tl.Y) / config.TILE_SIZE * config.TILE_HEIGHT_HALF
 	for y := range config.CHUNK_SIZE {
 		for x := range config.CHUNK_SIZE {
 			tileDetails := c.GetTile(x, y).GetDetails()
@@ -78,12 +81,11 @@ func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
 			if err != nil {
 				fmt.Println(err) // Let's build some actual error handling
 			}
-			op := &ebiten.DrawImageOptions{}
-			x := tl.X + float64(x*config.TILE_SIZE)
-			y := tl.Y + float64(y*config.TILE_SIZE)
-			screenX := (x - y) / float64(config.TILE_SIZE) * float64(config.TILE_WIDTH_HALF)
-			screenY := (x + y) / float64(config.TILE_SIZE) * float64(config.TILE_HEIGHT_HALF)
-			op.GeoM.Translate(screenX, screenY)
+			op.GeoM.Reset()
+			op.GeoM.Translate(
+				originX+float64(x-y)*config.TILE_WIDTH_HALF,
+				originY+float64(x+y)*config.TILE_HEIGHT_HALF,
+			)
 			screen.DrawImage(image, op)
 		}
 	}

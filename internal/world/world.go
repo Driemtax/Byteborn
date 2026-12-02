@@ -37,6 +37,8 @@ func NewWorld() *World {
 	}
 }
 
+// Moves the camera towards the given camTarget
+// The cam target position has to be passed in grid coordinates
 func (w *World) UpdateCamera(camTarget types.Vec2, dt float64) error {
 	centerOffset := isoUnproject(
 		float64(config.WINDOW_WIDTH)/2,
@@ -44,13 +46,10 @@ func (w *World) UpdateCamera(camTarget types.Vec2, dt float64) error {
 	)
 	w.cameraTarget = w.clampCamera(camTarget.Sub(centerOffset))
 
-	// --- Smoothly move the camera towards the target position (Linear Interpolation - Lerp)
-
-	// Calculate the vector from the current camera position to the target camera position
 	diff := w.cameraTarget.Sub(w.cameraPos)
 	moveStep := diff.Mul(w.cameraSpeed * dt)
 	moveStepLength := moveStep.Len()
-	if moveStepLength > diff.Len() || moveStepLength < 0.1 {
+	if moveStepLength > diff.Len() || moveStepLength < 0.5 {
 		w.cameraPos = w.cameraTarget
 	} else {
 		w.cameraPos = w.cameraPos.Add(moveStep)
@@ -78,17 +77,12 @@ func (w *World) Draw(screen *ebiten.Image) {
 }
 
 func (w *World) clampCamera(cameraPos types.Vec2) types.Vec2 {
-	min, max := visibleWorldBounds(
-		types.Vec2{},
-		float64(config.WINDOW_WIDTH),
-		float64(config.WINDOW_HEIGHT),
-	)
 	return util.Clamp(
 		cameraPos,
-		-min.X,
-		-min.Y,
-		w.maxWorldSize-max.X,
-		w.maxWorldSize-max.Y,
+		0,
+		0,
+		w.maxWorldSize-config.WINDOW_WIDTH,
+		w.maxWorldSize-config.WINDOW_HEIGHT,
 	)
 }
 
@@ -115,10 +109,10 @@ func visibleWorldBounds(cameraPos types.Vec2, screenWidth, screenHeight float64)
 func isoUnproject(screenX, screenY float64) types.Vec2 {
 	tileX := (screenX/float64(config.TILE_WIDTH_HALF) + screenY/float64(config.TILE_HEIGHT_HALF)) / 2
 	tileY := (screenY/float64(config.TILE_HEIGHT_HALF) - screenX/float64(config.TILE_WIDTH_HALF)) / 2
-	return types.Vec2{
-		X: tileX * float64(config.TILE_SIZE),
-		Y: tileY * float64(config.TILE_SIZE),
-	}
+	return types.NewVec2(
+		tileX*float64(config.TILE_SIZE),
+		tileY*float64(config.TILE_SIZE),
+	)
 }
 
 func (w *World) GetCameraPos() types.Vec2 {

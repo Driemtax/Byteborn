@@ -70,7 +70,7 @@ const (
 func NewPlayer() *Player {
 	return &Player{
 		Size:           types.NewVector2D(32, 32),
-		Pos:            types.NewVector2D(WIDHT/2, HEIGHT/2),
+		Pos:            types.NewVec2(5000, 5000),
 		Speed:          SPEED,
 		IsRunning:      false,
 		spriteSheet:    util.LoadAsset("assets/Poke3.png"),
