@@ -4,6 +4,7 @@ import (
 	"image"
 
 	"github.com/Driemtax/Byteborn/internal/config"
+	iso "github.com/Driemtax/Byteborn/pkg/isometric"
 	"github.com/Driemtax/Byteborn/pkg/types"
 	"github.com/Driemtax/Byteborn/pkg/util"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -69,7 +70,7 @@ const (
 func NewPlayer() *Player {
 	return &Player{
 		Size:           types.NewVector2D(32, 32),
-		Pos:            types.NewVector2D(WIDHT/2, HEIGHT/2),
+		Pos:            types.NewVec2(5000, 5000),
 		Speed:          SPEED,
 		IsRunning:      false,
 		spriteSheet:    util.LoadAsset("assets/Poke3.png"),
@@ -94,13 +95,13 @@ func (p *Player) UpdateAC() {
 // Diagonal movement results in a look direction of left or right
 func (p *Player) UpdateLookDirection() {
 	switch {
-	case p.LastDirection.X == -1:
+	case p.LastDirection.Eq(iso.LEFT):
 		p.lookDirection = int(LEFT)
-	case p.LastDirection.X == 1:
+	case p.LastDirection.Eq(iso.RIGHT):
 		p.lookDirection = int(RIGHT)
-	case p.LastDirection.Y == -1:
+	case p.LastDirection.Eq(iso.UP):
 		p.lookDirection = int(UP)
-	case p.LastDirection.Y == 1:
+	case p.LastDirection.Eq(iso.DOWN):
 		p.lookDirection = int(DOWN)
 	}
 }
@@ -145,6 +146,10 @@ func (p *Player) Draw(screen *ebiten.Image, cameraPos types.Vec2) {
 
 	// lastly just draw the image to the screen at the right position
 	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(p.Pos.X-cameraPos.X, p.Pos.Y-cameraPos.Y)
+	worldX := (p.Pos.X - cameraPos.X) / float64(config.TILE_SIZE)
+	worldY := (p.Pos.Y - cameraPos.Y) / float64(config.TILE_SIZE)
+	screenX := (worldX - worldY) * float64(config.TILE_WIDTH_HALF)
+	screenY := (worldX + worldY) * float64(config.TILE_HEIGHT_HALF)
+	op.GeoM.Translate(screenX, screenY)
 	screen.DrawImage(pixels, op)
 }

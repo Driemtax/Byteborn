@@ -11,6 +11,7 @@ import (
 	"github.com/Driemtax/Byteborn/internal/views"
 	"github.com/Driemtax/Byteborn/internal/world"
 	"github.com/Driemtax/Byteborn/pkg/input"
+	iso "github.com/Driemtax/Byteborn/pkg/isometric"
 	"github.com/Driemtax/Byteborn/pkg/types"
 	"github.com/Driemtax/Byteborn/pkg/util"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -85,19 +86,19 @@ func (g *Game) HandleInput() (types.Vec2, error) {
 
 	// Directions: TODO: explanation
 	if g.input.UP {
-		direction = direction.Add(types.NewVector2D(0, -1))
+		direction = direction.Add(iso.UP)
 	}
 
 	if g.input.DOWN {
-		direction = direction.Add(types.NewVector2D(0, 1))
+		direction = direction.Add(iso.DOWN)
 	}
 
 	if g.input.RIGHT {
-		direction = direction.Add(types.NewVector2D(1, 0))
+		direction = direction.Add(iso.RIGHT)
 	}
 
 	if g.input.LEFT {
-		direction = direction.Add(types.NewVector2D(-1, 0))
+		direction = direction.Add(iso.LEFT)
 	}
 
 	// Set the player IsMoving for walking animation
