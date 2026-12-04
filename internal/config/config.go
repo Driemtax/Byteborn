@@ -28,12 +28,12 @@ const (
 	// Chunk Quad-Tree
 	CHUNK_TREE_MAX_DEPTH = 128
 	// Camera
-	CAMERA_SPEED = 1.0
+	CAMERA_SPEED = 6.0
 
 	// -------------------
 	// --- P L A Y E R ---
 	// -------------------
-	PLAYER_SPEED               = 20.0
+	PLAYER_SPEED               = 2.0
 	ANIMATION_UPDATE_INTERVALL = 300 // How often the animation updates in ms
 	TICK_UPDATE                = TPS * (float64(ANIMATION_UPDATE_INTERVALL) / 1000.0)
 
