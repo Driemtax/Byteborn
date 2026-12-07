@@ -10,10 +10,14 @@ const (
 	// -----------------
 	// --- W O R L D ---
 	// -----------------
-	TILE_SIZE    = 32 // The width and height of a single tile in pixels
-	CHUNK_SIZE   = 16 // The width and height of a single chunk in tiles
-	CHUNK_WIDTH  = TILE_SIZE * CHUNK_SIZE
-	CHUNK_HEIGHT = TILE_SIZE * CHUNK_SIZE
+	TILE_SIZE        = 32 // The width and height of a single tile in pixels
+	TILE_WIDTH       = 32
+	TILE_WIDTH_HALF  = TILE_WIDTH / 2
+	TILE_HEIGHT      = 16
+	TILE_HEIGHT_HALF = TILE_HEIGHT / 2
+	CHUNK_SIZE       = 16 // The width and height of a single chunk in tiles
+	CHUNK_WIDTH      = TILE_SIZE * CHUNK_SIZE
+	CHUNK_HEIGHT     = TILE_SIZE * CHUNK_SIZE
 	// Noise Generation
 	NOISE_FREQUENCY = 0.02
 	// Chunk Matrix
