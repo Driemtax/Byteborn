@@ -20,14 +20,15 @@ type Chunk struct {
 
 // Returns a new chunk
 // Each tile will reset to the basic tile type which is NONE
-func newChunk(pNode *Node, genCtx *generation.Ctx) *Chunk {
+func newChunk(pNode *Node, gctx *generation.Ctx) *Chunk {
 	value := Chunk{}
 	for y := range config.CHUNK_SIZE {
 		for x := range config.CHUNK_SIZE {
-			xnoise := float32(float32(pNode.topLeft.X/config.TILE_SIZE)+float32(x)) * config.NOISE_FREQUENCY
-			ynoise := float32(float32(pNode.topLeft.Y/config.TILE_SIZE)+float32(y)) * config.NOISE_FREQUENCY
-			noiseValue := genCtx.TerrainGenerator.Eval(xnoise, ynoise)
-			value.backgroundTiles[x+config.CHUNK_SIZE*y] = tile.NewTile(noiseValue)
+			value.backgroundTiles[x+config.CHUNK_SIZE*y] = tile.NewTile(
+				float32(pNode.topLeft.X/config.TILE_SIZE)+float32(x),
+				float32(pNode.topLeft.Y/config.TILE_SIZE)+float32(y),
+				gctx,
+			)
 		}
 	}
 	return &value
