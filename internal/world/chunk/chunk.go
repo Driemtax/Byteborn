@@ -34,8 +34,6 @@ func newChunk(pNode *Node, gctx *generation.Ctx) *Chunk {
 	return &value
 }
 
-// The string method won't be implemented because the default methods does already everything we need
-
 // A single tile is 8bit
 // A chunk consists of 16*16=>256 Tiles => 256 * 8 => 256 byte
 // A cache line is normaly 64 bytes long
