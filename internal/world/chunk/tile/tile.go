@@ -2,7 +2,6 @@ package tile
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/Driemtax/Byteborn/internal/config"
 	"github.com/Driemtax/Byteborn/internal/world/generation"
@@ -107,31 +106,6 @@ var TILE_DETAILS = [MAX_TILE_AMOUNT]TileDetail{
 	{displayName: "OCEAN114", assetKey: "tile_114"},
 }
 
-func genMeadow(n float32) Tile {
-	switch {
-	case n < -0.5:
-		return MEADOW22
-	case n < 0:
-		return MEADOW23
-	case n < 0.25:
-		return FOREST28
-	case n < 0.5:
-		return FOREST29
-	case n < 0.75:
-		return FOREST31
-	default:
-		return FOREST34
-	}
-}
-
-func getFromTileArry(tiles []Tile, noise float32) Tile {
-	// normalize to [0, 1]
-	n := (float64(noise) + 1) / 2
-	// Get tile index: round(n * (tiles.len -1))
-	index := int(math.Round(n * float64(len(tiles)-1)))
-	return tiles[index]
-}
-
 func NewTile(x, y float32, gctx *generation.Ctx) Tile {
 	xnoise := x * config.NOISE_FREQUENCY
 	ynoise := y * config.NOISE_FREQUENCY
@@ -162,13 +136,13 @@ func NewTile(x, y float32, gctx *generation.Ctx) Tile {
 	}
 }
 
-func (t Tile) GetDetails() *TileDetail {
-	if t >= MAX_TILE_AMOUNT {
+func (this Tile) GetDetails() *TileDetail {
+	if this >= MAX_TILE_AMOUNT {
 		return &TILE_DETAILS[0]
 	}
-	return &TILE_DETAILS[t]
+	return &TILE_DETAILS[this]
 }
 
-func (t Tile) String() string {
-	return fmt.Sprintf("Tile%+v", TILE_DETAILS[t])
+func (this Tile) String() string {
+	return fmt.Sprintf("Tile%+v", TILE_DETAILS[this])
 }
