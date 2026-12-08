@@ -47,29 +47,6 @@ func (c *Chunk) GetTile(x, y int) tile.Tile {
 	return c.backgroundTiles[x+config.CHUNK_SIZE*y]
 }
 
-// Print a 2D matrix representation of the chunk
-func (c *Chunk) Display() string {
-	display := ""
-	for i := range config.CHUNK_SIZE * config.CHUNK_SIZE {
-		if i%config.CHUNK_SIZE == 0 {
-			if i > 0 {
-				display += "|\n"
-			}
-			for range config.CHUNK_SIZE {
-				display += "+--"
-			}
-			display += "+\n"
-		}
-		display += "|" + c.backgroundTiles[i].Display()
-	}
-	display += "|\n"
-	for range config.CHUNK_SIZE {
-		display += "+--"
-	}
-	display += "+\n"
-	return display
-}
-
 func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
 	if c.backgroundImage == nil {
 		c.renderBackground()
@@ -104,7 +81,7 @@ func (c *Chunk) renderBackground() {
 	for y := range config.CHUNK_SIZE {
 		for x := range config.CHUNK_SIZE {
 			tileDetails := c.GetTile(x, y).GetDetails()
-			tileImage, err := asset.Get(tileDetails.TileName())
+			tileImage, err := asset.Get(tileDetails.GetAssetKey())
 			if err != nil {
 				fmt.Println(err)
 				tileImage = ebiten.NewImage(config.TILE_WIDTH, config.TILE_HEIGHT)
