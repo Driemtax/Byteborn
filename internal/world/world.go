@@ -8,7 +8,6 @@ import (
 	"github.com/Driemtax/Byteborn/internal/world/chunk"
 	"github.com/Driemtax/Byteborn/internal/world/generation"
 	"github.com/Driemtax/Byteborn/pkg/types"
-	"github.com/Driemtax/Byteborn/pkg/util"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -74,45 +73,6 @@ func (w *World) Draw(screen *ebiten.Image) {
 	for _, node := range chunkNodes {
 		node.Draw(screen, w.cameraPos)
 	}
-}
-
-func (w *World) clampCamera(cameraPos types.Vec2) types.Vec2 {
-	return util.Clamp(
-		cameraPos,
-		0,
-		0,
-		w.maxWorldSize-config.WINDOW_WIDTH,
-		w.maxWorldSize-config.WINDOW_HEIGHT,
-	)
-}
-
-func visibleWorldBounds(cameraPos types.Vec2, screenWidth, screenHeight float64) (types.Vec2, types.Vec2) {
-	screenCorners := [...]types.Vec2{
-		{},
-		{X: screenWidth},
-		{Y: screenHeight},
-		{X: screenWidth, Y: screenHeight},
-	}
-	min := types.Vec2{X: math.Inf(1), Y: math.Inf(1)}
-	max := types.Vec2{X: math.Inf(-1), Y: math.Inf(-1)}
-
-	for _, corner := range screenCorners {
-		worldPos := cameraPos.Add(isoUnproject(corner.X, corner.Y))
-		min.X = math.Min(min.X, worldPos.X)
-		min.Y = math.Min(min.Y, worldPos.Y)
-		max.X = math.Max(max.X, worldPos.X)
-		max.Y = math.Max(max.Y, worldPos.Y)
-	}
-	return min, max
-}
-
-func isoUnproject(screenX, screenY float64) types.Vec2 {
-	tileX := (screenX/float64(config.TILE_WIDTH_HALF) + screenY/float64(config.TILE_HEIGHT_HALF)) / 2
-	tileY := (screenY/float64(config.TILE_HEIGHT_HALF) - screenX/float64(config.TILE_WIDTH_HALF)) / 2
-	return types.NewVec2(
-		tileX*float64(config.TILE_SIZE),
-		tileY*float64(config.TILE_SIZE),
-	)
 }
 
 func (w *World) GetCameraPos() types.Vec2 {
