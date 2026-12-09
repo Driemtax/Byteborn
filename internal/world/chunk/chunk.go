@@ -38,16 +38,16 @@ func newChunk(pNode *Node, gctx *generation.Ctx) *Chunk {
 // A chunk consists of 16*16=>256 Tiles => 256 * 8 => 256 byte
 // A cache line is normaly 64 bytes long
 // So i need 4 cache lines for a whole chunk thats not to bad
-func (c *Chunk) GetTile(x, y int) tile.Tile {
+func (this *Chunk) GetTile(x, y int) tile.Tile {
 	if x < 0 || y < 0 || x >= config.CHUNK_SIZE || y >= config.CHUNK_SIZE {
 		return tile.NONE
 	}
-	return c.backgroundTiles[x+config.CHUNK_SIZE*y]
+	return this.backgroundTiles[x+config.CHUNK_SIZE*y]
 }
 
-func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
-	if c.backgroundImage == nil {
-		c.renderBackground()
+func (this *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
+	if this.backgroundImage == nil {
+		this.renderBackground()
 	}
 
 	originX := (tl.X - tl.Y) / config.TILE_SIZE * config.TILE_WIDTH_HALF
@@ -58,14 +58,14 @@ func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
 		originX-float64(config.CHUNK_SIZE-1)*float64(config.TILE_WIDTH_HALF),
 		originY,
 	)
-	screen.DrawImage(c.backgroundImage, op)
+	screen.DrawImage(this.backgroundImage, op)
 }
 
 // The whole background of the chunk will be rendered into a single image and will then be drawn
 // as a single image. So the batch calls to the graphics card will be optimized as much
 // as possible...
-func (c *Chunk) renderBackground() {
-	if c.backgroundImage != nil {
+func (this *Chunk) renderBackground() {
+	if this.backgroundImage != nil {
 		return
 	}
 	asset := am.NewAssetManager()
@@ -78,7 +78,7 @@ func (c *Chunk) renderBackground() {
 	op := &ebiten.DrawImageOptions{}
 	for y := range config.CHUNK_SIZE {
 		for x := range config.CHUNK_SIZE {
-			tileDetails := c.GetTile(x, y).GetDetails()
+			tileDetails := this.GetTile(x, y).GetDetails()
 			tileImage, err := asset.Get(tileDetails.GetAssetKey())
 			if err != nil {
 				fmt.Println(err)
@@ -93,5 +93,5 @@ func (c *Chunk) renderBackground() {
 			img.DrawImage(tileImage, op)
 		}
 	}
-	c.backgroundImage = img
+	this.backgroundImage = img
 }

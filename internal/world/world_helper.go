@@ -41,12 +41,12 @@ func isoUnproject(screenX, screenY float64) types.Vec2 {
 }
 
 // Clamp the camera to the world boundaries
-func (w *World) clampCamera(cameraPos types.Vec2) types.Vec2 {
+func (this *World) clampCamera(cameraPos types.Vec2) types.Vec2 {
 	return util.Clamp(
 		cameraPos,
 		0,
 		0,
-		w.maxWorldSize-config.WINDOW_WIDTH,
-		w.maxWorldSize-config.WINDOW_HEIGHT,
+		this.maxWorldSize-config.WINDOW_WIDTH,
+		this.maxWorldSize-config.WINDOW_HEIGHT,
 	)
 }

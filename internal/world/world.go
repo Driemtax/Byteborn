@@ -38,43 +38,43 @@ func NewWorld() *World {
 
 // Moves the camera towards the given camTarget
 // The cam target position has to be passed in grid coordinates
-func (w *World) UpdateCamera(camTarget types.Vec2, dt float64) error {
+func (this *World) UpdateCamera(camTarget types.Vec2, dt float64) error {
 	centerOffset := isoUnproject(
 		float64(config.WINDOW_WIDTH)/2,
 		float64(config.WINDOW_HEIGHT)/2,
 	)
-	w.cameraTarget = w.clampCamera(camTarget.Sub(centerOffset))
+	this.cameraTarget = this.clampCamera(camTarget.Sub(centerOffset))
 
-	diff := w.cameraTarget.Sub(w.cameraPos)
-	moveStep := diff.Mul(w.cameraSpeed * dt)
+	diff := this.cameraTarget.Sub(this.cameraPos)
+	moveStep := diff.Mul(this.cameraSpeed * dt)
 	moveStepLength := moveStep.Len()
 	if moveStepLength > diff.Len() || moveStepLength < 0.5 {
-		w.cameraPos = w.cameraTarget
+		this.cameraPos = this.cameraTarget
 	} else {
-		w.cameraPos = w.cameraPos.Add(moveStep)
+		this.cameraPos = this.cameraPos.Add(moveStep)
 	}
 
-	w.cameraPos = w.clampCamera(w.cameraPos)
+	this.cameraPos = this.clampCamera(this.cameraPos)
 
 	return nil
 }
 
-func (w *World) Draw(screen *ebiten.Image) {
+func (this *World) Draw(screen *ebiten.Image) {
 	screenWidth, screenHeight := screen.Bounds().Dx(), screen.Bounds().Dy()
 	tl, br := visibleWorldBounds(
-		w.cameraPos,
+		this.cameraPos,
 		float64(screenWidth),
 		float64(screenHeight),
 	)
-	chunkNodes := w.tree.GetChunkNodesTouchingSquare(
+	chunkNodes := this.tree.GetChunkNodesTouchingSquare(
 		tl,
 		br,
 	)
 	for _, node := range chunkNodes {
-		node.Draw(screen, w.cameraPos)
+		node.Draw(screen, this.cameraPos)
 	}
 }
 
-func (w *World) GetCameraPos() types.Vec2 {
-	return w.cameraPos
+func (this *World) GetCameraPos() types.Vec2 {
+	return this.cameraPos
 }

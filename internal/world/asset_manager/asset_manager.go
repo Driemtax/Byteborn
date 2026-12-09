@@ -29,7 +29,7 @@ func NewAssetManager() *AssetManager {
 	return &AssetManager{}
 }
 
-func (am *AssetManager) Get(name string) (*ebiten.Image, error) {
+func (this *AssetManager) Get(name string) (*ebiten.Image, error) {
 	image, ok := tileImages[name]
 	if ok {
 		return image, nil

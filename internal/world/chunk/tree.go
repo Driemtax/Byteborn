@@ -21,6 +21,6 @@ func NewTree(worldSize float64, generationCtx *generation.Ctx) *Tree {
 	}
 }
 
-func (n *Tree) GetChunkNodesTouchingSquare(tl, br types.Vec2) []*Node {
-	return n.root.getChunkNodesTouchingSquare(tl, br, n.genCtx)
+func (this *Tree) GetChunkNodesTouchingSquare(tl, br types.Vec2) []*Node {
+	return this.root.getChunkNodesTouchingSquare(tl, br, this.genCtx)
 }
