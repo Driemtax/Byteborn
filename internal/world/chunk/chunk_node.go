@@ -137,11 +137,6 @@ func (n *Node) createChildren() {
 	)
 }
 
-// Checks if the given Point is inside of the ChunkNode
-func (n *Node) wraps(pos types.Vec2) bool {
-	return util.IsInPointsSquare(pos, n.topLeft, n.botRight)
-}
-
 // Checks if the current chunk touches the given square defined by two points
 func (n *Node) touchesSq(tl, br types.Vec2) bool {
 	return util.SquareCollides(tl, br, n.topLeft, n.botRight)
