@@ -20,58 +20,34 @@ type Chunk struct {
 
 // Returns a new chunk
 // Each tile will reset to the basic tile type which is NONE
-func newChunk(pNode *Node, genCtx *generation.Ctx) *Chunk {
+func newChunk(pNode *Node, gctx *generation.Ctx) *Chunk {
 	value := Chunk{}
 	for y := range config.CHUNK_SIZE {
 		for x := range config.CHUNK_SIZE {
-			xnoise := float32(float32(pNode.topLeft.X/config.TILE_SIZE)+float32(x)) * config.NOISE_FREQUENCY
-			ynoise := float32(float32(pNode.topLeft.Y/config.TILE_SIZE)+float32(y)) * config.NOISE_FREQUENCY
-			noiseValue := genCtx.TerrainGenerator.Eval(xnoise, ynoise)
-			value.backgroundTiles[x+config.CHUNK_SIZE*y] = tile.NewTile(noiseValue)
+			value.backgroundTiles[x+config.CHUNK_SIZE*y] = tile.NewTile(
+				float32(pNode.topLeft.X/config.TILE_SIZE)+float32(x),
+				float32(pNode.topLeft.Y/config.TILE_SIZE)+float32(y),
+				gctx,
+			)
 		}
 	}
 	return &value
 }
 
-// The string method won't be implemented because the default methods does already everything we need
-
 // A single tile is 8bit
 // A chunk consists of 16*16=>256 Tiles => 256 * 8 => 256 byte
 // A cache line is normaly 64 bytes long
 // So i need 4 cache lines for a whole chunk thats not to bad
-func (c *Chunk) GetTile(x, y int) tile.Tile {
+func (this *Chunk) GetTile(x, y int) tile.Tile {
 	if x < 0 || y < 0 || x >= config.CHUNK_SIZE || y >= config.CHUNK_SIZE {
 		return tile.NONE
 	}
-	return c.backgroundTiles[x+config.CHUNK_SIZE*y]
+	return this.backgroundTiles[x+config.CHUNK_SIZE*y]
 }
 
-// Print a 2D matrix representation of the chunk
-func (c *Chunk) Display() string {
-	display := ""
-	for i := range config.CHUNK_SIZE * config.CHUNK_SIZE {
-		if i%config.CHUNK_SIZE == 0 {
-			if i > 0 {
-				display += "|\n"
-			}
-			for range config.CHUNK_SIZE {
-				display += "+--"
-			}
-			display += "+\n"
-		}
-		display += "|" + c.backgroundTiles[i].Display()
-	}
-	display += "|\n"
-	for range config.CHUNK_SIZE {
-		display += "+--"
-	}
-	display += "+\n"
-	return display
-}
-
-func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
-	if c.backgroundImage == nil {
-		c.renderBackground()
+func (this *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
+	if this.backgroundImage == nil {
+		this.renderBackground()
 	}
 
 	originX := (tl.X - tl.Y) / config.TILE_SIZE * config.TILE_WIDTH_HALF
@@ -82,14 +58,14 @@ func (c *Chunk) Draw(screen *ebiten.Image, tl types.Vec2) {
 		originX-float64(config.CHUNK_SIZE-1)*float64(config.TILE_WIDTH_HALF),
 		originY,
 	)
-	screen.DrawImage(c.backgroundImage, op)
+	screen.DrawImage(this.backgroundImage, op)
 }
 
 // The whole background of the chunk will be rendered into a single image and will then be drawn
 // as a single image. So the batch calls to the graphics card will be optimized as much
 // as possible...
-func (c *Chunk) renderBackground() {
-	if c.backgroundImage != nil {
+func (this *Chunk) renderBackground() {
+	if this.backgroundImage != nil {
 		return
 	}
 	asset := am.NewAssetManager()
@@ -102,8 +78,8 @@ func (c *Chunk) renderBackground() {
 	op := &ebiten.DrawImageOptions{}
 	for y := range config.CHUNK_SIZE {
 		for x := range config.CHUNK_SIZE {
-			tileDetails := c.GetTile(x, y).GetDetails()
-			tileImage, err := asset.Get(tileDetails.TileName())
+			tileDetails := this.GetTile(x, y).GetDetails()
+			tileImage, err := asset.Get(tileDetails.GetAssetKey())
 			if err != nil {
 				fmt.Println(err)
 				tileImage = ebiten.NewImage(config.TILE_WIDTH, config.TILE_HEIGHT)
@@ -117,5 +93,5 @@ func (c *Chunk) renderBackground() {
 			img.DrawImage(tileImage, op)
 		}
 	}
-	c.backgroundImage = img
+	this.backgroundImage = img
 }
