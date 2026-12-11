@@ -75,10 +75,10 @@ func (this Node) String() string {
 // the function will create the missing chunks and add
 // them to the chunktree.
 func (this *Node) getChunkNodesTouchingSquare(tl, br types.Vec2, genCtx *generation.Ctx) []*Node {
-	this.lastSeen = ebiten.Tick()
 	if !this.touchesSq(tl, br) {
 		return []*Node{}
 	}
+	this.lastSeen = ebiten.Tick()
 	if this.depth == config.CHUNK_TREE_MAX_DEPTH {
 		if this.chunk == nil {
 			// Create the chunk if it has not been created yet
