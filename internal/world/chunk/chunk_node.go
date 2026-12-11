@@ -15,8 +15,9 @@ type Node struct {
 	topLeft  types.Vec2 // The top left corner of the ChunkNode
 	botRight types.Vec2 // The bottom right corner of the ChunkNode
 
-	chunk *Chunk
-	depth int // The depth of the chunknode inside the quadtree
+	chunk    *Chunk
+	depth    int   // The depth of the chunknode inside the quadtree
+	lastSeen int64 // A counter which displays in which the tick has last been seen
 
 	// [topleft, topright, botleft, botright]
 	nodes [4]*Node
@@ -74,6 +75,7 @@ func (this Node) String() string {
 // the function will create the missing chunks and add
 // them to the chunktree.
 func (this *Node) getChunkNodesTouchingSquare(tl, br types.Vec2, genCtx *generation.Ctx) []*Node {
+	this.lastSeen = ebiten.Tick()
 	if !this.touchesSq(tl, br) {
 		return []*Node{}
 	}

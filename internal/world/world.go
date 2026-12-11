@@ -1,6 +1,7 @@
 package world
 
 import (
+	"fmt"
 	"math"
 	"math/rand/v2"
 
@@ -55,6 +56,11 @@ func (this *World) UpdateCamera(camTarget types.Vec2, dt float64) error {
 	}
 
 	this.cameraPos = this.clampCamera(this.cameraPos)
+
+	if ebiten.Tick()%200 == 0 {
+		fmt.Println("Pruning")
+		this.tree.Prune()
+	}
 
 	return nil
 }
