@@ -1,40 +1,87 @@
 package chunk
 
 import (
+	"sync"
+	"time"
+
 	"github.com/Driemtax/Byteborn/internal/world/generation"
 	"github.com/Driemtax/Byteborn/pkg/types"
-	"github.com/hajimehoshi/ebiten/v2"
+)
+
+// I just guessed some values idk
+// if they are good or not...
+const (
+	pruneInterval = 2 * time.Minute
+	staleAfter    = 5 * time.Minute
 )
 
 type Tree struct {
-	root   *Node
-	genCtx *generation.Ctx
+	root          *Node
+	genCtx        *generation.Ctx
+	mu            sync.Mutex
+	stopPruning   chan struct{}
+	pruningDone   chan struct{}
+	stopPruningMu sync.Once
 }
 
 func NewTree(worldSize float64, generationCtx *generation.Ctx) *Tree {
 	depth := 0
-	return &Tree{
+	tree := &Tree{
 		root: NewNode(
 			types.Vec2{X: 0, Y: 0}, types.Vec2{X: worldSize, Y: worldSize},
 			depth,
 		),
-		genCtx: generationCtx,
+		genCtx:      generationCtx,
+		stopPruning: make(chan struct{}),
+		pruningDone: make(chan struct{}),
 	}
+	go tree.pruneLoop()
+	return tree
 }
 
 func (this *Tree) GetChunkNodesTouchingSquare(tl, br types.Vec2) []*Node {
+	this.mu.Lock()
+	defer this.mu.Unlock()
 	return this.root.getChunkNodesTouchingSquare(tl, br, this.genCtx)
 }
 
 func (this *Tree) Prune() {
-	// TPS * 60 = 1MinuteOfTicks
-	// 1MinuteOfTicks * 5 = 5MinutesOfTicks
-	preserve := int64(ebiten.TPS() * 60 * 5)
-	cutOff := ebiten.Tick() - preserve
-	pruneChunkNode(this.root, cutOff)
+	this.mu.Lock()
+	defer this.mu.Unlock()
+
+	cutOff := time.Now().Add(-staleAfter)
+	for i, child := range this.root.nodes {
+		if child != nil && pruneChunkNode(child, cutOff) {
+			this.root.nodes[i] = nil
+		}
+	}
+}
+
+func (this *Tree) Close() {
+	this.stopPruningMu.Do(func() {
+		close(this.stopPruning)
+		<-this.pruningDone
+	})
+}
+
+func (this *Tree) pruneLoop() {
+	defer close(this.pruningDone)
+	ticker := time.NewTicker(pruneInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ticker.C:
+			this.Prune()
+		case <-this.stopPruning:
+			return
+		}
+	}
 }
 
 func (this *Tree) NodeAmount() int {
+	this.mu.Lock()
+	defer this.mu.Unlock()
 	return countNodes(this.root)
 }
 
@@ -49,8 +96,8 @@ func countNodes(node *Node) int {
 	return result
 }
 
-func pruneChunkNode(node *Node, cutOff int64) bool {
-	if node.lastSeen < cutOff {
+func pruneChunkNode(node *Node, cutOff time.Time) bool {
+	if node.lastSeen.Before(cutOff) {
 		return true
 	}
 

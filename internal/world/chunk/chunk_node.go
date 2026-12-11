@@ -2,6 +2,7 @@ package chunk
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/Driemtax/Byteborn/internal/config"
 	"github.com/Driemtax/Byteborn/internal/world/generation"
@@ -16,8 +17,8 @@ type Node struct {
 	botRight types.Vec2 // The bottom right corner of the ChunkNode
 
 	chunk    *Chunk
-	depth    int   // The depth of the chunknode inside the quadtree
-	lastSeen int64 // A counter which displays in which the tick has last been seen
+	depth    int       // The depth of the chunknode inside the quadtree
+	lastSeen time.Time // The time this node was last visible
 
 	// [topleft, topright, botleft, botright]
 	nodes [4]*Node
@@ -78,7 +79,7 @@ func (this *Node) getChunkNodesTouchingSquare(tl, br types.Vec2, genCtx *generat
 	if !this.touchesSq(tl, br) {
 		return []*Node{}
 	}
-	this.lastSeen = ebiten.Tick()
+	this.lastSeen = time.Now()
 	if this.depth == config.CHUNK_TREE_MAX_DEPTH {
 		if this.chunk == nil {
 			// Create the chunk if it has not been created yet
