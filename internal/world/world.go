@@ -13,7 +13,7 @@ import (
 )
 
 type World struct {
-	maxWorldSize int
+	maxWorldSize float64
 	// Camera
 	cameraPos    types.Vec2
 	cameraTarget types.Vec2
@@ -26,68 +26,93 @@ type World struct {
 
 func NewWorld() *World {
 	maxChunkAmount := math.Pow(2, config.CHUNK_TREE_MAX_DEPTH)
-	maxWorldSize := maxChunkAmount * config.CHUNK_WIDTH
+	maxWorldSize := maxChunkAmount * float64(config.CHUNK_WIDTH)
 	newGenCtx := generation.NewCtx(rand.Uint32())
-	maxSize := maxChunkAmount * config.CHUNK_WIDTH
 
 	return &World{
-		maxWorldSize: int(maxWorldSize),
+		maxWorldSize: maxWorldSize,
 		cameraSpeed:  config.CAMERA_SPEED,
 		genCtx:       newGenCtx,
-		tree:         chunk.NewTree(maxSize, newGenCtx),
+		tree:         chunk.NewTree(maxWorldSize, newGenCtx),
 	}
 }
 
+// Moves the camera towards the given camTarget
+// The cam target position has to be passed in grid coordinates
 func (w *World) UpdateCamera(camTarget types.Vec2, dt float64) error {
-	// Calculate the target position for the camera
-	// The camera will always try to keep the target in the center of the screen
-	// Therefore, the top left corner of the camera = playerPos - half screen size
-	// is the correct target for our camera
-	w.cameraTarget.X = camTarget.X - float64(config.WINDOW_WIDTH)/2
-	w.cameraTarget.Y = camTarget.Y - float64(config.WINDOW_HEIGHT)/2
-
-	// Clamp the camera target to the map boundaries
-	w.cameraTarget = util.Clamp(
-		w.cameraTarget,
-		0,
-		0,
-		float64(w.maxWorldSize-config.WINDOW_WIDTH),
-		float64(w.maxWorldSize-config.WINDOW_HEIGHT),
+	centerOffset := isoUnproject(
+		float64(config.WINDOW_WIDTH)/2,
+		float64(config.WINDOW_HEIGHT)/2,
 	)
+	w.cameraTarget = w.clampCamera(camTarget.Sub(centerOffset))
 
-	// --- Smoothly move the camera towards the target position (Linear Interpolation - Lerp)
-
-	// Calculate the vector from the current camera position to the target camera position
 	diff := w.cameraTarget.Sub(w.cameraPos)
 	moveStep := diff.Mul(w.cameraSpeed * dt)
 	moveStepLength := moveStep.Len()
-	if moveStepLength > diff.Len() || moveStepLength < 0.1 {
+	if moveStepLength > diff.Len() || moveStepLength < 0.5 {
 		w.cameraPos = w.cameraTarget
 	} else {
 		w.cameraPos = w.cameraPos.Add(moveStep)
 	}
 
-	// Now also clamp the camera position to the map boundaries for safety
-	w.cameraPos = util.Clamp(
-		w.cameraPos,
-		0,
-		0,
-		float64(w.maxWorldSize-config.WINDOW_WIDTH),
-		float64(w.maxWorldSize-config.WINDOW_HEIGHT),
-	).Trunc()
+	w.cameraPos = w.clampCamera(w.cameraPos)
 
 	return nil
 }
 
 func (w *World) Draw(screen *ebiten.Image) {
 	screenWidth, screenHeight := screen.Bounds().Dx(), screen.Bounds().Dy()
-	chunkNodes := w.tree.GetChunkNodesTouchingSquare(
+	tl, br := visibleWorldBounds(
 		w.cameraPos,
-		types.Vec2{X: w.cameraPos.X + float64(screenWidth), Y: w.cameraPos.Y + float64(screenHeight)},
+		float64(screenWidth),
+		float64(screenHeight),
+	)
+	chunkNodes := w.tree.GetChunkNodesTouchingSquare(
+		tl,
+		br,
 	)
 	for _, node := range chunkNodes {
 		node.Draw(screen, w.cameraPos)
 	}
+}
+
+func (w *World) clampCamera(cameraPos types.Vec2) types.Vec2 {
+	return util.Clamp(
+		cameraPos,
+		0,
+		0,
+		w.maxWorldSize-config.WINDOW_WIDTH,
+		w.maxWorldSize-config.WINDOW_HEIGHT,
+	)
+}
+
+func visibleWorldBounds(cameraPos types.Vec2, screenWidth, screenHeight float64) (types.Vec2, types.Vec2) {
+	screenCorners := [...]types.Vec2{
+		{},
+		{X: screenWidth},
+		{Y: screenHeight},
+		{X: screenWidth, Y: screenHeight},
+	}
+	min := types.Vec2{X: math.Inf(1), Y: math.Inf(1)}
+	max := types.Vec2{X: math.Inf(-1), Y: math.Inf(-1)}
+
+	for _, corner := range screenCorners {
+		worldPos := cameraPos.Add(isoUnproject(corner.X, corner.Y))
+		min.X = math.Min(min.X, worldPos.X)
+		min.Y = math.Min(min.Y, worldPos.Y)
+		max.X = math.Max(max.X, worldPos.X)
+		max.Y = math.Max(max.Y, worldPos.Y)
+	}
+	return min, max
+}
+
+func isoUnproject(screenX, screenY float64) types.Vec2 {
+	tileX := (screenX/float64(config.TILE_WIDTH_HALF) + screenY/float64(config.TILE_HEIGHT_HALF)) / 2
+	tileY := (screenY/float64(config.TILE_HEIGHT_HALF) - screenX/float64(config.TILE_WIDTH_HALF)) / 2
+	return types.NewVec2(
+		tileX*float64(config.TILE_SIZE),
+		tileY*float64(config.TILE_SIZE),
+	)
 }
 
 func (w *World) GetCameraPos() types.Vec2 {

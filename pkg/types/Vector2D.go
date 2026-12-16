@@ -19,6 +19,10 @@ func NewVector2D(x, y float64) Vector2D {
 	}
 }
 
+func NewVec2(x, y float64) Vec2 {
+	return NewVector2D(x, y)
+}
+
 func (v Vec2) String() string {
 	return fmt.Sprintf("Vec2{X: %f, Y: %f}", v.X, v.Y)
 }
