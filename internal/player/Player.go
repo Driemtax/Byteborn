@@ -3,6 +3,7 @@ package player
 import (
 	"github.com/Driemtax/Byteborn/internal/entity"
 	"github.com/Driemtax/Byteborn/pkg/input"
+	iso "github.com/Driemtax/Byteborn/pkg/isometric"
 	"github.com/Driemtax/Byteborn/pkg/types"
 )
 
@@ -40,21 +41,20 @@ func (p *Player) HandleInput(input input.InputState) types.Vector2D {
 	direction := types.NewVector2D(0, 0)
 
 	if input.UP {
-		direction = direction.Add(types.NewVector2D(0, -1))
+		direction = direction.Add(iso.UP)
 	}
 
 	if input.DOWN {
-		direction = direction.Add(types.NewVector2D(0, 1))
-
+		direction = direction.Add(iso.DOWN)
 	}
 
 	if input.RIGHT {
-		direction = direction.Add(types.NewVector2D(1, 0))
+		direction = direction.Add(iso.RIGHT)
 
 	}
 
 	if input.LEFT {
-		direction = direction.Add(types.NewVector2D(-1, 0))
+		direction = direction.Add(iso.LEFT)
 	}
 
 	if direction.LengthSq() > 0 {

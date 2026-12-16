@@ -2,6 +2,7 @@ package bricks
 
 import (
 	"github.com/Driemtax/Byteborn/internal/entity"
+	iso "github.com/Driemtax/Byteborn/pkg/isometric"
 	"github.com/Driemtax/Byteborn/pkg/types"
 )
 
@@ -21,19 +22,19 @@ func MoveToTargetWithRange(e *entity.Base, targetPos types.Vector2D, minRange fl
 	dir := types.NewVector2D(0, 0)
 	// if x is negative we go to the left
 	if difference.X < 0 && absoluteDistanceToPlayer.X >= goalDifferenceToPlayer {
-		dir.X = -1
+		dir = iso.LEFT
 		// if x is positive we go to the right
 	} else if difference.X > 0 && absoluteDistanceToPlayer.X >= goalDifferenceToPlayer {
-		dir.X = 1
+		dir = iso.RIGHT
 	}
 
 	// same for y
-	// go left
+	// go up
 	if difference.Y < 0 && absoluteDistanceToPlayer.Y >= goalDifferenceToPlayer {
-		dir.Y = -1
-		// go right
+		dir = iso.UP
+		// go down
 	} else if difference.Y > 0 && absoluteDistanceToPlayer.Y >= goalDifferenceToPlayer {
-		dir.Y = 1
+		dir = iso.DOWN
 	}
 
 	if dir.LengthSq() > 0 {

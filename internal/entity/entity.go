@@ -4,6 +4,7 @@ import (
 	"image"
 
 	"github.com/Driemtax/Byteborn/internal/config"
+	iso "github.com/Driemtax/Byteborn/pkg/isometric"
 	"github.com/Driemtax/Byteborn/pkg/types"
 	"github.com/Driemtax/Byteborn/pkg/util"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -17,7 +18,7 @@ type Base struct {
 
 	// asset management
 	SpriteSheet    *ebiten.Image
-	LookDirection  int
+	LookDirection  LookDirection
 	AnimationCount int
 	IsMoving       bool
 	LastDirection  types.Vector2D
@@ -73,7 +74,7 @@ func NewEntity() Base {
 		Speed:          SPEED,
 		IsRunning:      false,
 		SpriteSheet:    util.LoadAsset("assets/Poke3.png"),
-		LookDirection:  int(DOWN),
+		LookDirection:  DOWN,
 		AnimationCount: 0,
 		IsMoving:       false,
 	}
@@ -94,14 +95,14 @@ func (e *Base) UpdateAC() {
 // Diagonal movement results in a look direction of left or right
 func (e *Base) UpdateLookDirection() {
 	switch {
-	case e.LastDirection.X == -1:
-		e.LookDirection = int(LEFT)
-	case e.LastDirection.X == 1:
-		e.LookDirection = int(RIGHT)
-	case e.LastDirection.Y == -1:
-		e.LookDirection = int(UP)
-	case e.LastDirection.Y == 1:
-		e.LookDirection = int(DOWN)
+	case e.LastDirection.Eq(iso.LEFT):
+		e.LookDirection = LEFT
+	case e.LastDirection.Eq(iso.RIGHT):
+		e.LookDirection = RIGHT
+	case e.LastDirection.Eq(iso.UP):
+		e.LookDirection = UP
+	case e.LastDirection.Eq(iso.DOWN):
+		e.LookDirection = DOWN
 	}
 }
 
@@ -113,20 +114,13 @@ func (e *Base) Move(dir types.Vector2D) error {
 
 	// Normalize the direction. That garantuees, that diagonal movement is NOT faster then horizontal or vertical movement.
 	// See docs for further details.
-	dir = dir.Normalize()
+	//dir = dir.Normalize()
 
 	// calculate velocity of movement
 	v := dir.Mul(actualSpeed)
 
-	newPos := types.NewVector2D(0, 0)
-
 	// calculate the move. Later on there will be a check against the world api if the move is valid.
-	newPos.X = e.Pos.X + v.X
-	newPos.Y = e.Pos.Y + v.Y
-
-	// apply the move if valid. For now we asume it is
-	e.Pos.X = newPos.X
-	e.Pos.Y = newPos.Y
+	e.Pos = e.Pos.Add(v)
 
 	return nil
 }
@@ -134,7 +128,7 @@ func (e *Base) Move(dir types.Vector2D) error {
 func (e *Base) Draw(screen *ebiten.Image, cameraPos types.Vector2D) {
 	// Get the coordinates of the correct sprite from the spriteSheet
 	xStart := e.AnimationCount * int(e.Size.X)
-	yStart := e.LookDirection * int(e.Size.Y)
+	yStart := int(e.LookDirection) * int(e.Size.Y)
 	xEnd := xStart + int(e.Size.X)
 	yEnd := yStart + int(e.Size.Y)
 

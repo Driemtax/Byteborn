@@ -24,7 +24,7 @@ func NewPenguin(name string) *Penguin {
 
 	pen.SpriteSheet = util.LoadAsset("assets/penguin.png")
 	pen.Pos = types.NewVector2D((entity.WIDTH/2)-128, entity.HEIGHT/2)
-	pen.LookDirection = int(entity.RIGHT)
+	pen.LookDirection = entity.RIGHT
 
 	return pen
 }
