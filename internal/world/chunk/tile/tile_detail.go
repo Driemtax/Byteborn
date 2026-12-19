@@ -1,14 +1,14 @@
 package tile
 
 type TileDetail struct {
-	name     string
-	tileName string
+	displayName string
+	assetKey    string
 }
 
-func (td TileDetail) Abbreviation() string {
-	return td.tileName
+func (this TileDetail) GetDisplayName() string {
+	return this.displayName
 }
 
-func (td TileDetail) TileName() string {
-	return td.tileName
+func (this TileDetail) GetAssetKey() string {
+	return this.assetKey
 }
