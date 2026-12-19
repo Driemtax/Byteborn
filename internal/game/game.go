@@ -1,18 +1,16 @@
 package game
 
 import (
-	"log"
 	"os"
 
 	"github.com/Driemtax/Byteborn/internal/config"
 	"github.com/Driemtax/Byteborn/internal/debug"
+	"github.com/Driemtax/Byteborn/internal/npc"
 	"github.com/Driemtax/Byteborn/internal/player"
 	"github.com/Driemtax/Byteborn/internal/scene"
 	"github.com/Driemtax/Byteborn/internal/views"
 	"github.com/Driemtax/Byteborn/internal/world"
 	"github.com/Driemtax/Byteborn/pkg/input"
-	iso "github.com/Driemtax/Byteborn/pkg/isometric"
-	"github.com/Driemtax/Byteborn/pkg/types"
 	"github.com/Driemtax/Byteborn/pkg/util"
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -44,11 +42,12 @@ func init() {
 }
 
 type Game struct {
-	font    *util.Font
-	player  *player.Player
-	input   *input.InputState
-	world   *world.World
-	overlay *debug.Overlay
+	player      *player.Player
+	testMonster *npc.Penguin
+	input       *input.InputState
+	world       *world.World
+	font        *util.Font
+	overlay     *debug.Overlay
 
 	// ui components
 	scene_state SCENE_STATE
@@ -59,6 +58,7 @@ func NewGame() *Game {
 	g := &Game{
 		font:        util.InitFont(),
 		player:      player.NewPlayer(),
+		testMonster: npc.NewPenguin("Da geht er der Peter"),
 		world:       world.NewWorld(),
 		overlay:     debug.NewOverlay(),
 		scene_state: MENU,
@@ -73,49 +73,8 @@ func NewGame() *Game {
 	return g
 }
 
-func (g *Game) HandleInput() (types.Vec2, error) {
-	// reset walking status of player
-	g.player.IsMoving = false
-	var err error
-
-	if g.input.LSHIFT {
-		g.player.IsRunning = true
-	}
-
-	direction := types.NewVector2D(0, 0)
-
-	// Directions: TODO: explanation
-	if g.input.UP {
-		direction = direction.Add(iso.UP)
-	}
-
-	if g.input.DOWN {
-		direction = direction.Add(iso.DOWN)
-	}
-
-	if g.input.RIGHT {
-		direction = direction.Add(iso.RIGHT)
-	}
-
-	if g.input.LEFT {
-		direction = direction.Add(iso.LEFT)
-	}
-
-	// Set the player IsMoving for walking animation
-	if direction.LengthSq() > 0 {
-		g.player.IsMoving = true
-		g.player.LastDirection = direction
-	}
-
-	return direction, err
-}
-
 func (g *Game) Update() error {
 	dt := 1.0 / float64(ebiten.TPS())
-
-	// Update player animation count
-	g.player.UpdateAC()
-	g.player.UpdateLookDirection()
 
 	g.input = input.GetInputState()
 
@@ -141,15 +100,8 @@ func (g *Game) handleIngameInput(dt float64) {
 		g.scene_state = MENU
 	}
 
-	dir, err := g.HandleInput()
-
-	if err != nil {
-		log.Fatal(err)
-	}
-	g.player.Move(dir)
-
-	// Reset running every frame
-	g.player.IsRunning = false
+	g.player.Update(*g.input)
+	g.testMonster.Update(g.player.Pos)
 
 	g.world.UpdateCamera(g.player.Pos, dt)
 }
@@ -173,6 +125,7 @@ func (g *Game) drawMenu(screen *ebiten.Image) {
 func (g *Game) drawIngame(screen *ebiten.Image) {
 	g.world.Draw(screen)
 	g.player.Draw(screen, g.world.GetCameraPos())
+	g.testMonster.Draw(screen, g.world.GetCameraPos())
 	g.drawDebugOverlay(screen)
 }
 
