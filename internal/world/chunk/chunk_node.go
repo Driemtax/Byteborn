@@ -88,13 +88,13 @@ func (this *Node) getChunkNodesTouchingSquare(tl, br types.Vec2, genCtx *generat
 		return []*Node{this}
 	}
 
-	if this.nodes[0] == nil {
-		this.createChildren()
-	}
+	this.createChildren()
 
 	chunkNodes := []*Node{}
 	for i := range this.nodes {
-		chunkNodes = append(chunkNodes, this.nodes[i].getChunkNodesTouchingSquare(tl, br, genCtx)...)
+		if this.nodes[i] != nil {
+			chunkNodes = append(chunkNodes, this.nodes[i].getChunkNodesTouchingSquare(tl, br, genCtx)...)
+		}
 	}
 	return chunkNodes
 }
@@ -111,6 +111,9 @@ func (this *Node) createChildren() {
 	p := [3]types.Vec2{this.topLeft, mid, this.botRight}
 
 	for i := range this.nodes {
+		if this.nodes[i] != nil {
+			continue
+		}
 		col, row := i%2, i/2
 		this.nodes[i] = NewNode(
 			types.Vec2{X: p[col].X, Y: p[row].Y},

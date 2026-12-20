@@ -11,8 +11,8 @@ import (
 // I just guessed some values idk
 // if they are good or not...
 const (
-	pruneInterval = 2 * time.Minute
-	staleAfter    = 5 * time.Minute
+	pruneInterval = 15 * time.Second
+	staleAfter    = 30 * time.Second
 )
 
 type Tree struct {
