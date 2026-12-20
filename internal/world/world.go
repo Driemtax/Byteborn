@@ -59,6 +59,10 @@ func (this *World) UpdateCamera(camTarget types.Vec2, dt float64) error {
 	return nil
 }
 
+func (this *World) Close() {
+	this.tree.Close()
+}
+
 func (this *World) Draw(screen *ebiten.Image) {
 	screenWidth, screenHeight := screen.Bounds().Dx(), screen.Bounds().Dy()
 	tl, br := visibleWorldBounds(
