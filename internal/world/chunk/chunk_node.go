@@ -2,6 +2,7 @@ package chunk
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/Driemtax/Byteborn/internal/config"
 	"github.com/Driemtax/Byteborn/internal/world/generation"
@@ -15,13 +16,12 @@ type Node struct {
 	topLeft  types.Vec2 // The top left corner of the ChunkNode
 	botRight types.Vec2 // The bottom right corner of the ChunkNode
 
-	chunk *Chunk
-	depth int // The depth of the chunknode inside the quadtree
+	chunk    *Chunk
+	depth    int       // The depth of the chunknode inside the quadtree
+	lastSeen time.Time // The time this node was last visible
 
-	topLeftNode  *Node
-	topRightNode *Node
-	botLeftNode  *Node
-	botRightNode *Node
+	// [topleft, topright, botleft, botright]
+	nodes [4]*Node
 }
 
 func NewNode(topLeft, botRight types.Vec2, chunkDepth int) *Node {
@@ -48,23 +48,23 @@ func (this *Node) stringR(depth int) string {
 		hasChunk += "false"
 	}
 	var indentation string = util.Indent(depth)
-	var tl string = ""
-	if this.topLeftNode != nil {
-		tl += this.topLeftNode.stringR(depth + 1)
+	infos := [4]string{}
+	for i := range this.nodes {
+		if this.nodes[i] != nil {
+			infos[i] = this.nodes[i].stringR(depth + 1)
+		}
 	}
-	var tr string = ""
-	if this.topRightNode != nil {
-		tr += this.topRightNode.stringR(depth + 1)
-	}
-	var bl string = ""
-	if this.botLeftNode != nil {
-		bl += this.botLeftNode.stringR(depth + 1)
-	}
-	var br string = ""
-	if this.botRightNode != nil {
-		br += this.botRightNode.stringR(depth + 1)
-	}
-	return fmt.Sprintf("ChunkNode{\n%s topLeft:%+v,\n%s topRight:%+v,\n%s hasChunk:%s,\n%s tl: %s,\n%s tr: %s,\n%s bl: %s,\n%s br: %s\n%s}", indentation, this.topLeft, indentation, this.botRight, indentation, hasChunk, indentation, tl, indentation, tr, indentation, bl, indentation, br, indentation)
+	return fmt.Sprintf(
+		"ChunkNode{\n%s topLeft:%+v,\n%s topRight:%+v,\n%s hasChunk:%s,\n%s tl: %s,\n%s tr: %s,\n%s bl: %s,\n%s br: %s\n%s}",
+		indentation, this.topLeft,
+		indentation, this.botRight,
+		indentation, hasChunk,
+		indentation, infos[0],
+		indentation, infos[1],
+		indentation, infos[2],
+		indentation, infos[3],
+		indentation,
+	)
 }
 
 func (this Node) String() string {
@@ -79,6 +79,7 @@ func (this *Node) getChunkNodesTouchingSquare(tl, br types.Vec2, genCtx *generat
 	if !this.touchesSq(tl, br) {
 		return []*Node{}
 	}
+	this.lastSeen = time.Now()
 	if this.depth == config.CHUNK_TREE_MAX_DEPTH {
 		if this.chunk == nil {
 			// Create the chunk if it has not been created yet
@@ -87,16 +88,14 @@ func (this *Node) getChunkNodesTouchingSquare(tl, br types.Vec2, genCtx *generat
 		return []*Node{this}
 	}
 
-	if this.topLeftNode == nil {
-		this.createChildren()
-	}
+	this.createChildren()
 
 	chunkNodes := []*Node{}
-	chunkNodes = append(chunkNodes, this.topLeftNode.getChunkNodesTouchingSquare(tl, br, genCtx)...)
-	chunkNodes = append(chunkNodes, this.topRightNode.getChunkNodesTouchingSquare(tl, br, genCtx)...)
-	chunkNodes = append(chunkNodes, this.botLeftNode.getChunkNodesTouchingSquare(tl, br, genCtx)...)
-	chunkNodes = append(chunkNodes, this.botRightNode.getChunkNodesTouchingSquare(tl, br, genCtx)...)
-
+	for i := range this.nodes {
+		if this.nodes[i] != nil {
+			chunkNodes = append(chunkNodes, this.nodes[i].getChunkNodesTouchingSquare(tl, br, genCtx)...)
+		}
+	}
 	return chunkNodes
 }
 
@@ -105,36 +104,23 @@ func (this *Node) createChildren() {
 		return
 	}
 
-	parentWidth := this.botRight.X - this.topLeft.X
-	parentHeight := this.botRight.Y - this.topLeft.Y
-	centerDisplacementWidth := parentWidth / 2
-	centerDisplacementHeight := parentHeight / 2
-	nextDepth := this.depth + 1
+	mid := types.Vec2{
+		X: this.topLeft.X + (this.botRight.X-this.topLeft.X)/2,
+		Y: this.topLeft.Y + (this.botRight.Y-this.topLeft.Y)/2,
+	}
+	p := [3]types.Vec2{this.topLeft, mid, this.botRight}
 
-	// Top Left
-	this.topLeftNode = NewNode(
-		this.topLeft,
-		types.Vec2{X: this.topLeft.X + centerDisplacementWidth, Y: this.topLeft.Y + centerDisplacementHeight},
-		nextDepth,
-	)
-	// Top Right
-	this.topRightNode = NewNode(
-		types.Vec2{X: this.topLeft.X + centerDisplacementWidth, Y: this.topLeft.Y},
-		types.Vec2{X: this.botRight.X, Y: this.topLeft.Y + centerDisplacementHeight},
-		nextDepth,
-	)
-	// Bottom Left
-	this.botLeftNode = NewNode(
-		types.Vec2{X: this.topLeft.X, Y: this.topLeft.Y + centerDisplacementHeight},
-		types.Vec2{X: this.topLeft.X + centerDisplacementWidth, Y: this.botRight.Y},
-		nextDepth,
-	)
-	// Bottom Right
-	this.botRightNode = NewNode(
-		types.Vec2{X: this.topLeft.X + centerDisplacementWidth, Y: this.topLeft.Y + centerDisplacementHeight},
-		this.botRight,
-		nextDepth,
-	)
+	for i := range this.nodes {
+		if this.nodes[i] != nil {
+			continue
+		}
+		col, row := i%2, i/2
+		this.nodes[i] = NewNode(
+			types.Vec2{X: p[col].X, Y: p[row].Y},
+			types.Vec2{X: p[col+1].X, Y: p[row+1].Y},
+			this.depth+1,
+		)
+	}
 }
 
 // Checks if the current chunk touches the given square defined by two points

@@ -67,7 +67,10 @@ func NewGame() *Game {
 	g.menuScreen = views.NewMenuScreen(views.MenuActions{
 		OnStart:    func() { g.scene_state = INGAME },
 		OnSettings: func() {},
-		OnQuit:     func() { os.Exit(0) },
+		OnQuit: func() {
+			g.world.Close()
+			os.Exit(0)
+		},
 	})
 
 	return g
